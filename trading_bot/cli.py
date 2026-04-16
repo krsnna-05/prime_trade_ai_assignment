@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+from typing import Optional
 
 from bot.client import BinanceAPIError, BinanceFuturesClient, NetworkError
 from bot.logging_config import configure_logging
@@ -40,10 +41,21 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Validate and print request only, without API call",
     )
+    parser.add_argument(
+        "--yes",
+        action="store_true",
+        help="Skip interactive confirmation before sending the order",
+    )
     return parser
 
 
-def _print_summary(symbol: str, side: str, order_type: str, quantity: str, price: str) -> None:
+def _print_summary(
+    symbol: str,
+    side: str,
+    order_type: str,
+    quantity: str,
+    price: Optional[str],
+) -> None:
     print("Order Request Summary")
     print(f"  symbol      : {symbol}")
     print(f"  side        : {side}")
@@ -51,6 +63,11 @@ def _print_summary(symbol: str, side: str, order_type: str, quantity: str, price
     print(f"  quantity    : {quantity}")
     if order_type == "LIMIT":
         print(f"  price       : {price}")
+
+
+def _confirm_order() -> bool:
+    answer = input("\nProceed with order placement? [y/N]: ").strip().lower()
+    return answer in {"y", "yes"}
 
 
 def main() -> int:
@@ -84,6 +101,10 @@ def main() -> int:
 
         if args.dry_run:
             print("\nSuccess: dry-run validation passed, no order was sent.")
+            return 0
+
+        if not args.yes and not _confirm_order():
+            print("\nCancelled: order was not sent.")
             return 0
 
         client = BinanceFuturesClient(

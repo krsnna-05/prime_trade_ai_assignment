@@ -7,6 +7,7 @@ This project implements a simplified trading bot for Binance Futures Testnet (US
 - Place MARKET and LIMIT orders
 - Supports both BUY and SELL sides
 - CLI input validation for symbol, side, type, quantity, and price
+- Interactive confirmation before live order placement (with --yes to skip)
 - Structured architecture with separate layers:
   - API client layer
   - order service layer
@@ -64,6 +65,18 @@ python trading_bot/cli.py --symbol BTCUSDT --side BUY --type MARKET --quantity 0
 
 ```bash
 python trading_bot/cli.py --symbol BTCUSDT --side SELL --type LIMIT --quantity 0.001 --price 80000 --log-file logs/limit_order.log
+```
+
+### Non-interactive mode (for scripts)
+
+```bash
+python trading_bot/cli.py --symbol BTCUSDT --side BUY --type MARKET --quantity 0.001 --yes
+```
+
+## Run Tests
+
+```bash
+python -m unittest discover -s tests -p "test_*.py"
 ```
 
 ## Output
