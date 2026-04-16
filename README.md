@@ -82,6 +82,7 @@ python -m unittest discover -s tests -p "test_*.py"
 ## Output
 
 The CLI prints:
+
 - order request summary
 - response details: orderId, status, executedQty, avgPrice
 - success/failure message
